@@ -1,3 +1,22 @@
+## 2026-11-28 · 023 · RUNBOOK для запуска после клонирования
+Запрос владельца: инструкция «после клона из GitHub» для Windows и Linux, без изменений кода.
+
+**Что изменено**
+- `docs/RUNBOOK.md` (новый): по шагам от клонирования до проверки моста и квиза; сборка через `scripts/build.py` (проверено: выводит `Built dist/brave/ and dist/brave.zip` и `Built dist/firefox/ and dist/firefox.zip`, создаёт `dist/brave/`, `dist/firefox/`, два архива); варианты A (API-ключ) и B (мост) для Linux и Windows; таблица частых проблем; риски со ссылками на `bridge/README.md`.
+- `README.md`: строка-ссылка на `docs/RUNBOOK.md` под заголовком.
+- Команды и флаги взяты из `README.md`, `bridge/README.md`, `bridge/start.sh`, `bridge/start.bat`, `bridge/start.ps1`, `scripts/build.py`. Там, где в репозитории команды нет (установка agy, команды Linux-установки CLI), в тексте сказано смотреть документацию производителя.
+- Найдено расхождение в репозитории (не исправлено): умолчание `--agy-model` в таблице флагов `bridge/README.md` (`gemini-4-neon-medium`) и в разделе умолчаний и `README.md` (`gemini-4-carbon-low`). В RUNBOOK указано сверять по баннеру моста.
+- Найдено расхождение версии: `scripts/build.py` выставляет `0.7.5`, а `README.md` в разделе «Установка / обновление» пишет «версия 0.7.4».
+
+**Как проверить**
+1. `python3 scripts/build.py` (Windows: `py -3 scripts\build.py`) выводит две строки `Built ...` и создаёт `dist/brave/`, `dist/firefox/`, `dist/brave.zip`, `dist/firefox.zip`.
+2. Открыть `docs/RUNBOOK.md`, пройти шаги по порядку на чистом клоне.
+3. Ссылка из `README.md` ведёт на `docs/RUNBOOK.md`.
+
+**Откат**: откат коммита этой записи (`git revert <хеш коммита 023>`). Файлы кода не менялись.
+
+**Что осталось**: проверка RUNBOOK на настоящем Windows и Linux не выполнялась; установка `agy` на Windows и команды Linux-установки CLI не подтверждены репозиторием.
+
 ## 2026-11-28 · 022 · Мост под нативный Windows, версия 0.7.5
 Задача: `docs/tasks/002-windows-bridge.md`, ADR 0012. Запрос владельца: раздать мост друзьям и одногруппникам на Windows 10+ без WSL.
 
@@ -31,7 +50,7 @@
 4. Тест зависания (опционально): зависший CLI убивается по таймауту вместе с потомками.
 
 **Откат**
-- Не закоммичено. Предлагаемый коммит: один начальный (см. «Что осталось»). Откат файлов: вернуть `bridge/bridge.py`, `scripts/build.py`, расширение к версии 0.7.4 и удалить `bridge/start.bat`, `bridge/start.ps1`.
+- Закоммичено как `3f15915` (первый коммит репозитория). `git revert` для корневого коммита не применяется; чтобы откатить, выполни `git update-ref -d HEAD` — файлы остаются на диске. Откат файлов: вернуть `bridge/bridge.py`, `scripts/build.py`, расширение к версии 0.7.4 и удалить `bridge/start.bat`, `bridge/start.ps1`.
 
 **Что осталось**
 - Реальный Windows не проверен: Job Object, `cmd.exe` с настоящим `claude.cmd` и `--tools ""`, `SO_EXCLUSIVEADDRUSE`, `IsUserAnAdmin`, кодировка (`chcp`, `set /p` с кириллицей).

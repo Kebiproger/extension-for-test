@@ -1,0 +1,122 @@
+# Builds the Brave and Firefox extension ZIPs and publishes them as a GitHub Release.
+# Trigger: push of a tag v<semver> (for example v0.7.5), or a manual run started from a tag.
+# Only GITHUB_TOKEN is used; no other secrets. See docs/RUNBOOK.md, section "Выпуск релиза".
+
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  release:
+    name: Build and publish extension
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: '3.12'
+
+      - name: Check the release tag
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if [ "$REF_TYPE" != "tag" ]; then
+            echo "::error::Release must run from a tag (got ref type '$REF_TYPE', name '$REF_NAME'). Push a tag like v0.7.5, or choose a tag in 'Use workflow from'." >&2
+            exit 1
+          fi
+          if ! printf '%s' "$REF_NAME" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::Tag '$REF_NAME' must look like v<major>.<minor>.<patch>, for example v0.7.5." >&2
+            exit 1
+          fi
+
+      - name: Build extension
+        run: |
+          set -euo pipefail
+          python3 scripts/build.py
+
+      - name: Verify manifest version matches the tag
+        env:
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          expected="${REF_NAME#v}"
+          for browser in brave firefox; do
+            manifest="dist/${browser}/manifest.json"
+            actual="$(MANIFEST_PATH="$manifest" python3 -I -c 'import json, os; print(json.load(open(os.environ["MANIFEST_PATH"], encoding="utf-8"))["version"])')"
+            if [ "$actual" != "$expected" ]; then
+              echo "::error::Version mismatch in $manifest: manifest has '$actual', tag $REF_NAME expects '$expected'. Bump the version in scripts/build.py, rebuild the tag." >&2
+              exit 1
+            fi
+            echo "OK: $manifest version $actual matches tag $REF_NAME"
+          done
+
+      - name: Rename archives and write checksums
+        env:
+          REF_NAME: ${{ github.ref_name }}
+          RELEASE_DIR: ${{ runner.temp }}/release
+        run: |
+          set -euo pipefail
+          ver="${REF_NAME#v}"
+          mkdir -p "$RELEASE_DIR"
+          cp "dist/brave.zip" "$RELEASE_DIR/coursera-ai-answers-brave-${ver}.zip"
+          cp "dist/firefox.zip" "$RELEASE_DIR/coursera-ai-answers-firefox-${ver}.zip"
+          cd "$RELEASE_DIR"
+          sha256sum "coursera-ai-answers-brave-${ver}.zip" "coursera-ai-answers-firefox-${ver}.zip" > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Write release notes
+        env:
+          REF_NAME: ${{ github.ref_name }}
+          RELEASE_DIR: ${{ runner.temp }}/release
+        run: |
+          set -euo pipefail
+          notes="${RUNNER_TEMP}/release-notes.md"
+          # Newest journal entry: from the first "## " heading up to the next one.
+          entry="$(awk 'BEGIN { n = 0 } /^## / { n++ } n == 1' docs/JOURNAL.md || true)"
+          {
+            echo "Сборка из тега \`${REF_NAME}\`. Установка и обновление: \`docs/RUNBOOK.md\`."
+            echo
+            echo "Проверка контрольных сумм: \`sha256sum -c SHA256SUMS.txt --ignore-missing\`."
+            echo
+            if [ -n "$entry" ]; then
+              echo "### Последняя запись журнала"
+              echo
+              printf '%s\n' "$entry"
+            else
+              echo "Список изменений: см. историю коммитов до тега \`${REF_NAME}\`."
+            fi
+          } > "$notes"
+          echo "NOTES_FILE=$notes" >> "$GITHUB_ENV"
+
+      - name: Create GitHub Release and upload files
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REF_NAME: ${{ github.ref_name }}
+          RELEASE_DIR: ${{ runner.temp }}/release
+        run: |
+          set -euo pipefail
+          ver="${REF_NAME#v}"
+          gh release create "$REF_NAME" \
+            "$RELEASE_DIR/coursera-ai-answers-brave-${ver}.zip" \
+            "$RELEASE_DIR/coursera-ai-answers-firefox-${ver}.zip" \
+            "$RELEASE_DIR/SHA256SUMS.txt" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Coursera AI Answers ${REF_NAME}" \
+            --notes-file "$NOTES_FILE"

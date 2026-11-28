@@ -115,7 +115,7 @@ bridge\start.bat --claude-model haiku
 Модель codex: gpt-6.1-sol (умолчание моста; смена: --codex-model <id>, модель CLI: --codex-model default; запрос её не меняет)
 Усилие рассуждений codex: не задано (умолчание модели, флаг не передаётся)
 Версия codex: codex-cli 0.167.0
-Модель agy: gemini-4-neon-medium (умолчание моста; смена: --agy-model <id>, модель CLI: --agy-model default; запрос её не меняет)
+Модель agy: gemini-4-carbon-low (умолчание моста; смена: --agy-model <id>, модель CLI: --agy-model default; запрос её не меняет)
 Версия agy: 1.5.17
 ...
 Канарейка: выключена (быстрый режим; проверка: --canary). Инструменты CLI НЕ проверены.
@@ -287,7 +287,7 @@ codex debug models
 | `--cli` | `claude` | адаптеры через запятую, по порядку: `claude`, `codex`, `agy` (алиас `antigravity`). Быстрый запуск: `claude,codex,agy` |
 | `--claude-model` | `haiku` | модель Claude CLI (серверная настройка); `default` - без `--model`, модель CLI |
 | `--codex-model` | `gpt-6.1-sol` | модель Codex CLI (серверная настройка); `default` - без `-m`, модель CLI |
-| `--agy-model` | `gemini-4-neon-medium` | модель Antigravity, id из `agy models` (серверная настройка); `default` - без `--model` |
+| `--agy-model` | `gemini-4-carbon-low` | модель Antigravity, id из `agy models` (серверная настройка); `default` - без `--model` |
 | `--claude-effort` | не задано | усилие Claude: `low`, `medium`, `high`, `xhigh`, `max` (`--effort`); не задано - умолчание модели |
 | `--codex-effort` | не задано | усилие Codex: `low`, `medium`, `high`, `xhigh`, `max`, `ultra` (`-c model_reasoning_effort`); не задано - умолчание модели |
 | `--canary` | выкл. | запустить канарейку при старте (один реальный вызов на адаптер, тратит токены) |
