@@ -1,0 +1,30 @@
+dist/
+__pycache__/
+node_modules/
+
+# Saved Coursera pages from a logged-in session (PII, CSRF tokens, vendor JS): local only
+reference/
+
+# Secrets and credentials
+.env*
+!.env.example
+*.pem
+*.key
+*.crt
+*credentials*
+id_rsa*
+id_ed25519*
+
+# Local benchmark questions (your own, never commit)
+bridge/bench/questions.json
+
+# Archives, logs, local markers
+*.zip
+.ai-allow-test-edits
+*.log
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

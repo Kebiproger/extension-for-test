@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ответы с ИИ</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" type="module"></script>
+</head>
+<body>
+  <main>
+    <header><div><p class="eyebrow">AI QUIZ ASSISTANT</p><h1 id="title">Ответы с ИИ</h1></div><button id="close" class="secondary" aria-label="Закрыть панель">✕</button></header>
+    <p>Тесты разных курсов Coursera: ИИ выберет варианты и отметит все найденные вопросы страницы.</p>
+    <button id="summary" class="summary" type="button" aria-controls="connection" aria-expanded="false">Подключение: проверяю…</button>
+    <button id="open-settings" class="secondary" type="button">Открыть настройки ключа</button>
+    <details id="connection" open>
+      <summary>Подключение ИИ</summary>
+      <p id="settings-hint" class="hint" aria-live="polite" hidden>Поля недоступны, пока панель запускается.</p>
+      <form id="settings">
+        <label>Провайдер<select id="provider"></select></label>
+        <label>Полный адрес API<input id="endpoint" type="url" placeholder="https://… (для «Другой API»)" required autocomplete="off"></label>
+        <label>Модель (можно указать после сохранения ключа)<input id="model" placeholder="ID модели" maxlength="120" autocomplete="off"></label>
+        <label id="bridge-port-field" hidden>Порт моста (1024–65535, по умолчанию 8765)<input id="bridge-port" type="text" inputmode="numeric" maxlength="5" autocomplete="off" spellcheck="false" value="8765"></label>
+        <label><span id="key-label">API-ключ</span><input id="key" type="password" required autocomplete="off" spellcheck="false"></label>
+        <p class="hint"><span id="provider-note"></span> <a id="key-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Где взять ключ</a></p>
+        <p class="hint">Каждый провайдер хранит свой ключ отдельно; ключ уходит только на фиксированный адрес своего провайдера. Токен моста уходит только на 127.0.0.1 на указанном порту. Ключи сохраняются без шифрования в хранилище расширения в профиле браузера на этом устройстве. Они не синхронизируются и остаются после перезапуска браузера, пока не нажмёшь «Удалить ключ» (только выбранного провайдера) или «Удалить все ключи». Бесплатные тарифы имеют лимиты, которые провайдеры меняют; используй ключ с ограничением квоты. Вопросы и варианты отправляются выбранному провайдеру после нажатия «Решить».</p>
+        <div class="buttons"><button type="submit">Сохранить</button><button type="button" id="forget" class="secondary">Удалить ключ</button><button type="button" id="forget-all" class="secondary">Удалить все ключи</button></div>
+      </form>
+    </details>
+    <details id="privacy">
+      <summary>Приватность: что не отправлять ИИ</summary>
+      <label>Не отправлять провайдеру (по одному на строке): ФИО, e-mail, номера<textarea id="mask-terms" rows="4" spellcheck="false" autocomplete="off"></textarea></label>
+      <label class="check"><input id="mask-words" type="checkbox" checked> Маскировать отдельные слова ФИО целиком (от 4 букв)</label>
+      <p class="hint">Совпадения в тексте вопросов и вариантов заменяются на [скрыто] только в копии для запроса; страница не меняется. Термины ищутся по написанию из списка: без учёта регистра и с любыми пробелами между словами. Отдельное слово находится только целиком: «Иван» не найдёт «Иванова», «Али» не найдёт «квалификации». Адреса e-mail заменяются на [e-mail] всегда.</p>
+      <p class="hint"><strong>Маскировка не гарантирует, что ФИО не уйдёт.</strong> Не ловятся: ё и е, невидимые символы, сочетания с комбинирующими знаками, омографы (латиница вместо кириллицы), транслитерация, падежи и склонения, инициалы («И.И.»), другие форматы телефона («+7 (999)…» и «8 999…»), ФИО, которых нет в списке. Номера телефонов и имена не распознаются автоматически. Список хранится в этом профиле браузера и не попадает в диагностику.</p>
+      <p class="hint"><strong>Главная защита: предпросмотр.</strong> Перед «Решить» нажми «Показать, что уйдёт провайдеру» и прочитай точный текст запроса. Проверь его на реальной странице теста.</p>
+      <div class="buttons"><button type="button" id="mask-save" class="secondary">Сохранить список</button></div>
+    </details>
+    <p id="status" role="status" aria-live="polite">Подключаю панель…</p>
+    <section id="error" class="error-card" role="alert" tabindex="-1" data-kind="" hidden>
+      <h2 id="error-title"></h2>
+      <p id="error-message"></p>
+      <h3>Что сделать</h3>
+      <ol id="error-steps"></ol>
+      <div id="error-actions" class="buttons"></div>
+      <details class="diag">
+        <summary>Подробности для поддержки</summary>
+        <pre id="diag"></pre>
+      </details>
+    </section>
+    <section id="quiz">
+      <button id="solve" class="primary">Решить все вопросы</button>
+      <ol id="stepper" class="stepper" aria-label="Ход решения" hidden>
+        <li data-step="collect" data-state="pending"><span class="step-title">1 Сбор вопросов</span><span class="step-state">ожидание</span><span class="step-detail"></span></li>
+        <li data-step="request" data-state="pending"><span class="step-title">2 Запрос к ИИ</span><span class="step-state">ожидание</span><span class="step-detail"></span></li>
+        <li data-step="apply" data-state="pending"><span class="step-title">3 Отметка ответов</span><span class="step-state">ожидание</span><span class="step-detail"></span></li>
+      </ol>
+      <div class="buttons"><button id="inspect" class="secondary">Найти все вопросы</button><button id="preview" class="secondary">Показать, что уйдёт провайдеру</button><button id="cancel" class="secondary" hidden>Отменить</button></div>
+      <p class="hint">ИИ может ошибаться. Отправка теста остаётся за тобой. Вопросы, доступные только после «Далее», не входят в текущую страницу. Вопросы с картинками без описания не отправляются ИИ.</p>
+      <p id="warning" role="status"></p>
+      <pre id="preview-out" class="preview" hidden></pre>
+      <details><summary id="count">Список вопросов</summary><ol id="questions"></ol></details>
+    </section>
+  </main>
+</body>
+</html>

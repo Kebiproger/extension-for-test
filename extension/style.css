@@ -1,0 +1,65 @@
+:root { color-scheme: dark; font: 14px/1.55 system-ui, sans-serif; background: #101622; color: #e9edf5; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #101622; overflow-x: hidden; }
+main { padding: 20px; max-width: 100%; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+h1 { font-size: 24px; line-height: 1.2; margin: 6px 0; }
+h2 { font-size: 17px; margin: 0 0 6px; }
+h3 { font-size: 13px; margin: 14px 0 4px; color: #b7c3d5; }
+p { color: #b7c3d5; }
+.eyebrow { color: #87b5ff; letter-spacing: .12em; font-size: 10px; margin: 0; }
+details, section { background: #192233; border: 1px solid #344158; border-radius: 12px; padding: 16px; margin: 20px 0; }
+details details { padding: 12px; }
+summary { cursor: pointer; font-weight: 600; overflow-wrap: anywhere; }
+label { display: block; margin: 14px 0; }
+input, select, textarea { width: 100%; padding: 10px; margin-top: 6px; border: 1px solid #51617b; border-radius: 8px; background: #101622; color: #fff; font: inherit; }
+label.check { display: flex; align-items: center; gap: 8px; }
+label.check input { width: auto; margin: 0; }
+button { padding: 11px 14px; border: 1px solid transparent; border-radius: 8px; background: #a9c9ff; color: #10213d; font: 600 14px system-ui; cursor: pointer; max-width: 100%; overflow-wrap: anywhere; }
+button.secondary { background: transparent; border-color: #71849e; color: #e9edf5; }
+button.primary { width: 100%; padding: 16px; margin-bottom: 12px; }
+button.summary { display: block; width: 100%; margin: 0 0 12px; padding: 10px 12px; text-align: left; font-weight: 500; background: #192233; color: #e9edf5; border-color: #344158; line-height: 1.4; }
+button:hover:not(:disabled) { background: #c8dbff; }
+button.secondary:hover:not(:disabled) { background: #22304a; border-color: #a9c9ff; color: #fff; }
+button.summary:hover:not(:disabled) { background: #22304a; border-color: #a9c9ff; color: #fff; }
+input:hover:not(:disabled), select:hover:not(:disabled) { border-color: #a9c9ff; background: #162033; }
+summary:hover { color: #a9c9ff; }
+button:disabled, input:disabled, select:disabled { opacity: .5; }
+button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, .error-card:focus-visible { outline: 3px solid #a9c9ff; outline-offset: 3px; }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.hint { font-size: 12px; }
+a { color: #a9c9ff; }
+#status { white-space: pre-wrap; overflow-wrap: anywhere; }
+#status[data-tone="done"] { color: #a8e6c1; }
+#warning { color: #ffb7b7; overflow-wrap: anywhere; }
+#questions { padding-left: 20px; }
+#questions li { margin: 16px 0; overflow-wrap: anywhere; }
+#questions .tag { color: #ffd7a1; font-size: 12px; }
+/* Privacy preview: the exact request text, read-only, scrollable */
+.preview { white-space: pre-wrap; word-break: break-word; max-height: 360px; overflow: auto; font: 12px/1.45 ui-monospace, monospace; color: #e9edf5; background: #101622; border: 1px solid #344158; border-radius: 8px; padding: 10px; margin: 12px 0; max-width: 100%; }
+
+/* Stepper for the solve flow */
+.stepper { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+.stepper li { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 10px 12px; border: 1px solid #344158; border-radius: 8px; background: #101622; overflow-wrap: anywhere; }
+.stepper .step-title { font-weight: 600; }
+.stepper .step-state { font-size: 12px; color: #b7c3d5; text-align: right; }
+.stepper .step-detail { grid-column: 1 / -1; font-size: 12px; color: #b7c3d5; }
+.stepper li[data-state="active"] { border-color: #a9c9ff; }
+.stepper li[data-state="done"] .step-state { color: #a8e6c1; }
+.stepper li[data-state="failed"] { border-color: #ffb7b7; }
+.stepper li[data-state="cancelled"] { border-color: #51617b; }
+.stepper li[data-state="cancelled"] .step-state { color: #b7c3d5; }
+.stepper li[data-state="failed"] .step-state { color: #ffb7b7; }
+.stepper .step-detail:empty { display: none; }
+
+/* Error card: red for failures, neutral for cancellation */
+.error-card { border-color: #7a3b44; background: #2a1a20; }
+.error-card[data-kind="cancel"] { border-color: #51617b; background: #192233; }
+.error-card h2 { color: #ffd2d2; }
+.error-card[data-kind="cancel"] h2 { color: #e9edf5; }
+.error-card ol { padding-left: 20px; margin: 0 0 12px; color: #e9edf5; }
+.error-card li { margin: 4px 0; }
+.error-card p { color: #e9edf5; overflow-wrap: anywhere; }
+.error-card .diag { background: #101622; border-color: #344158; padding: 10px; margin: 12px 0 0; }
+.error-card pre { white-space: pre-wrap; word-break: break-word; font: 12px/1.45 ui-monospace, monospace; color: #b7c3d5; margin: 8px 0 0; max-width: 100%; }
+[hidden] { display: none !important; }
